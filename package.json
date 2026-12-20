@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Shows Vercel AI Gateway Token Pass allowance under the chat composer.",
+  "description": "Shows Vercel AI Gateway Token Pass allowance under the DeepSeek Harness Web and Desktop composer.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -32,6 +32,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
+    "docs",
     "icon.svg",
     "LICENSE"
   ],

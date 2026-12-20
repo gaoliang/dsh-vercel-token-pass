@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1600, initial-scale=1">
+  <title>Vercel Token Pass meter — DSH Web and Desktop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #151517;
+      --bg-layer-1: #232324;
+      --bg-layer-2: #2c2c2e;
+      --bg-layer-3: #353638;
+      --label-primary: #f9fafb;
+      --label-secondary: #cfd3d6;
+      --label-tertiary: #adb2b8;
+      --border-l1: rgba(255, 255, 255, 0.06);
+      --border-l2: rgba(255, 255, 255, 0.12);
+      --border-l3: rgba(255, 255, 255, 0.16);
+      --interactive-hover: rgba(255, 255, 255, 0.08);
+      --brand-primary: #f9fafb;
+      --radius-sm: 8px;
+      --radius-lg: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 1600px;
+      height: 900px;
+      margin: 0;
+      overflow: hidden;
+      background: #101114;
+    }
+
+    .promo {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      font-family: "WenQuanYi Zen Hei", "Noto Sans CJK SC", "Liberation Sans", "DejaVu Sans", sans-serif;
+      color: var(--label-primary);
+      background:
+        radial-gradient(circle at 79% 8%, rgba(59, 130, 246, 0.24), transparent 37%),
+        radial-gradient(circle at 18% 104%, rgba(65, 225, 172, 0.10), transparent 42%),
+        linear-gradient(135deg, #17181c 0%, #121317 54%, #1a1c24 100%);
+    }
+
+    .promo::before {
+      content: "";
+      position: absolute;
+      width: 760px;
+      height: 760px;
+      right: -260px;
+      top: -360px;
+      border: 1px solid rgba(147, 197, 253, 0.10);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 80px rgba(147, 197, 253, 0.025),
+        0 0 0 160px rgba(147, 197, 253, 0.018);
+      pointer-events: none;
+    }
+
+    .left {
+      position: absolute;
+      left: 96px;
+      top: 88px;
+      width: 640px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      height: 38px;
+      padding: 0 18px;
+      border: 1px solid var(--border-l2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--label-tertiary);
+      font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .badge i {
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #41e1ac;
+      box-shadow: 0 0 12px rgba(65, 225, 172, 0.65);
+    }
+
+    h1 {
+      margin: 30px 0 0;
+      font-size: 64px;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
+      font-weight: 700;
+    }
+
+    h1 span { display: block; }
+    h1 .grad {
+      background: linear-gradient(90deg, #86b8f5 0%, #41e1ac 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      width: 610px;
+      margin: 24px 0 0;
+      color: var(--label-secondary);
+      font-size: 22px;
+      line-height: 34px;
+    }
+
+    .ring-row {
+      display: flex;
+      align-items: center;
+      gap: 42px;
+      margin-top: 46px;
+    }
+
+    .logo-tile {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 224px;
+      height: 224px;
+      border: 1px solid var(--border-l1);
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03) 58%, transparent 78%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .logo-tile svg {
+      width: 98px;
+      height: 84px;
+      color: var(--label-primary);
+      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.12));
+    }
+
+    .logo-caption {
+      color: var(--label-secondary);
+      font-size: 16px;
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--label-secondary);
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    .features li {
+      position: relative;
+      padding-left: 22px;
+    }
+
+    .features li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7ac2ff;
+      box-shadow: 0 0 10px rgba(122, 194, 255, 0.45);
+    }
+
+    .features li:nth-child(2n)::before { background: #41e1ac; }
+
+    .install {
+      margin-top: 40px;
+      padding: 18px 26px 20px;
+      border: 1px solid var(--border-l1);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .install-label {
+      margin-bottom: 8px;
+      color: var(--label-tertiary);
+      font-size: 14px;
+    }
+
+    .install-line {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-family: "DejaVu Sans Mono", "WenQuanYi Zen Hei", monospace;
+      font-size: 20px;
+      color: var(--label-primary);
+    }
+
+    .install-line .arrow {
+      color: var(--label-tertiary);
+      font-family: "DejaVu Sans", sans-serif;
+    }
+
+    .install-line .cmd { color: #86b8f5; }
+
+    .disclaimer {
+      position: absolute;
+      left: 96px;
+      bottom: 32px;
+      color: var(--label-tertiary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .window {
+      position: absolute;
+      right: 58px;
+      top: 80px;
+      width: 786px;
+      height: 760px;
+      overflow: hidden;
+      border: 1px solid var(--border-l2);
+      border-radius: 26px;
+      background: var(--bg-base);
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.025);
+    }
+
+    .window-chrome {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 58px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border-l1);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .traffic {
+      display: flex;
+      gap: 8px;
+      margin-right: 12px;
+    }
+
+    .traffic span {
+      display: block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .window-title {
+      color: var(--label-secondary);
+      font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .window-tag {
+      margin-left: auto;
+      padding: 4px 11px;
+      border: 1px solid var(--border-l1);
+      border-radius: 999px;
+      color: var(--label-tertiary);
+      font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+    }
+
+    .window-body {
+      display: flex;
+      flex-direction: column;
+      height: 702px;
+      padding: 28px 100px 22px;
+    }
+
+    .panel {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      padding: 24px;
+      border: 1px solid var(--border-l1);
+      border-radius: var(--radius-lg);
+      background: var(--bg-layer-3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      color: var(--label-primary);
+      font-size: 15px;
+      line-height: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 28px;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .action,
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      border: 1px solid var(--border-l2);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--label-primary);
+      font: inherit;
+      line-height: 18px;
+    }
+
+    .action { padding: 0 12px; font-size: 14px; }
+    .icon-button { width: 32px; padding: 0; }
+    .action svg, .icon-button svg { width: 16px; height: 16px; }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .label { color: var(--label-secondary); }
+    .value { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    .mode-group {
+      display: inline-flex;
+      gap: 2px;
+      padding: 1px;
+      border: 1px solid var(--border-l2);
+      border-radius: var(--radius-sm);
+    }
+
+    .mode {
+      height: 26px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: transparent;
+      color: var(--label-secondary);
+      font: inherit;
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .mode.active {
+      background: var(--interactive-hover);
+      color: var(--label-primary);
+      font-weight: 500;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section.divided {
+      margin-top: 2px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-l1);
+    }
+
+    .row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bar {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--border-l1);
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand-primary);
+    }
+
+    .meta {
+      color: var(--label-secondary);
+      font-size: 13px;
+      line-height: 19px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer {
+      color: var(--label-tertiary);
+      font-size: 13px;
+      line-height: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spacer { flex: 1 1 auto; }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      padding: 0 22px;
+      border: 1px solid var(--border-l2);
+      border-radius: 18px;
+      background: var(--bg-layer-1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .placeholder {
+      color: var(--label-tertiary);
+      font-size: 19px;
+    }
+
+    .send {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--label-primary);
+      color: var(--bg-base);
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .dock {
+      display: flex;
+      justify-content: center;
+      height: 28px;
+      margin-top: 10px;
+    }
+
+    .token-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 1px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--label-secondary);
+      font: inherit;
+      font-size: 15px;
+      line-height: 24px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-pill .pill-reading { color: var(--label-primary); }
+    .token-pill .pill-sep { color: var(--label-tertiary); }
+    .token-pill .pill-window { color: var(--label-secondary); }
+
+    .dock-vercel {
+      width: 18px;
+      height: 16px;
+      flex: none;
+      color: var(--label-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="promo">
+    <section class="left">
+      <div class="badge"><i></i> DEEPSEEK HARNESS · WEB + DESKTOP</div>
+      <h1>
+        <span>Vercel Token Pass</span>
+        <span class="grad">额度，一眼可见</span>
+      </h1>
+      <p class="subtitle">
+        在 DSH Web 和 Desktop 的输入框下方，直接查看 Token Pass 剩余额度、5 小时窗口和重置时间。
+      </p>
+
+      <div class="ring-row">
+        <div class="logo-tile">
+          <svg viewBox="0 0 76 65" fill="none" aria-hidden="true">
+            <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" fill="currentColor" />
+          </svg>
+          <span class="logo-caption">Vercel Token Pass</span>
+        </div>
+
+        <ul class="features">
+          <li>Vercel 标志 + 月 / 5h 额度</li>
+          <li>简洁模式同时显示两项额度</li>
+          <li>重置时间 / Gateway 余额</li>
+          <li>简洁 / 完整 两种展示模式</li>
+        </ul>
+      </div>
+
+      <div class="install">
+        <div class="install-label">安装</div>
+        <div class="install-line">
+          <span>Plugins</span><span class="arrow">→</span><span>Add plugin</span>
+        </div>
+        <div class="install-line" style="margin-top: 5px;">
+          <span class="cmd">github:gaoliang/dsh-vercel-token-pass</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">独立社区插件 · 与 Vercel 无隶属关系</div>
+
+    <section class="window">
+      <div class="window-chrome">
+        <div class="traffic"><span></span><span></span><span></span></div>
+        <div class="window-title">DeepSeek Harness</div>
+        <div class="window-tag">WEB + DESKTOP</div>
+      </div>
+
+      <div class="window-body">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Vercel Token Pass 额度</div>
+            <div class="panel-actions">
+              <button class="action" type="button">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M13 8a5 5 0 1 1-1.46-3.54" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                刷新
+              </button>
+              <button class="icon-button" type="button" aria-label="关闭">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mode-row">
+            <span class="label">显示方式</span>
+            <div class="mode-group" role="group" aria-label="显示方式">
+              <button class="mode active" type="button" aria-pressed="true">简洁</button>
+              <button class="mode" type="button" aria-pressed="false">完整</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="row">
+              <span class="label">月度额度</span>
+              <span class="value">剩余 97.42%</span>
+            </div>
+            <div class="bar"><span style="width: 97.42%"></span></div>
+            <div class="meta">已用 2.58% · 订阅额度池 $4.87 / $5.00 · 2027年1月19日 16:00 重置</div>
+          </div>
+
+          <div class="section">
+            <div class="row">
+              <span class="label">5 小时窗口</span>
+              <span class="value">剩余 95.60%</span>
+            </div>
+            <div class="bar"><span style="width: 95.60%"></span></div>
+            <div class="meta">已用 4.40% · 窗口开始于 12月20日 11:41 · 12月20日 16:41 重置</div>
+          </div>
+
+          <div class="section divided">
+            <div class="row">
+              <span class="label">AI Gateway 余额</span>
+              <span class="value">$5.00</span>
+            </div>
+            <div class="row">
+              <span class="label">AI Gateway 累计使用</span>
+              <span class="value">$0.13</span>
+            </div>
+          </div>
+
+          <div class="footer">更新于 12:33:14</div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="composer">
+          <span class="placeholder">和 DSH 一起写点什么…</span>
+          <span class="send">↑</span>
+        </div>
+
+        <div class="dock">
+          <button class="token-pill" type="button">
+            <svg class="dock-vercel" viewBox="0 0 76 65" fill="none" aria-hidden="true">
+              <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" fill="currentColor" />
+            </svg>
+            <span class="pill-reading">月 97.42%</span>
+            <span class="pill-sep">·</span>
+            <span class="pill-window">5h 95.60%</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

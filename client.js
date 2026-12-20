@@ -19,6 +19,7 @@ window.__ModuleLoader__.load({
     const STATUS_PATH = '/vercel-token-pass/status'
     const CREDENTIAL_REF = 'VERCEL_AI_GATEWAY_API_KEY'
     const POLL_INTERVAL_MS = 60_000
+    const MODE_STORAGE_KEY = 'vercel-token-pass:display-mode'
 
     const EN = {
       'pill.loading': 'loading…',
@@ -26,6 +27,8 @@ window.__ModuleLoader__.load({
       'pill.unavailable': 'unavailable',
       'pill.noPass': 'not subscribed',
       'pill.unknown': 'unknown',
+      'pill.monthCompact': 'month {pct}',
+      'pill.windowCompact': '5h {pct}',
       'pill.monthly': 'this month {pct} left',
       'pill.window': '5h {pct} left',
       'panel.title': 'Vercel Token Pass',
@@ -34,10 +37,12 @@ window.__ModuleLoader__.load({
       'panel.window': '5-hour window',
       'panel.windowLeft': '{pct} left',
       'panel.windowInactive': 'No active 5-hour window.',
+      'panel.windowStarted': 'Window started {date}',
       'panel.used': '{pct} used',
       'panel.pool': 'Subscription ledger {remaining} / {granted}',
       'panel.reset': 'Resets {date}',
       'panel.credits': 'AI Gateway credits',
+      'panel.gatewayUsed': 'AI Gateway lifetime used',
       'panel.updated': 'Updated {time}',
       'panel.refresh': 'Refresh',
       'panel.refreshing': 'Refreshing…',
@@ -49,6 +54,9 @@ window.__ModuleLoader__.load({
       'panel.stale': 'Showing the last successful reading. {message}',
       'panel.unknownRemaining': 'AI Gateway could not read the remaining allowance.',
       'panel.unknownError': 'Unknown error',
+      'panel.display': 'Display',
+      'panel.modeCompact': 'Compact',
+      'panel.modeFull': 'Full',
       'error.owner': 'Owner access is required.',
       'error.unauthorized': 'AI Gateway rejected the credential (401). Check the credential value.',
       'error.forbidden': 'AI Gateway refused the request (403).',
@@ -67,6 +75,8 @@ window.__ModuleLoader__.load({
       'pill.unavailable': '不可用',
       'pill.noPass': '未订阅',
       'pill.unknown': '未知',
+      'pill.monthCompact': '月 {pct}',
+      'pill.windowCompact': '5h {pct}',
       'pill.monthly': '本月剩余 {pct}',
       'pill.window': '5 小时剩余 {pct}',
       'panel.title': 'Vercel Token Pass 额度',
@@ -75,10 +85,12 @@ window.__ModuleLoader__.load({
       'panel.window': '5 小时窗口',
       'panel.windowLeft': '剩余 {pct}',
       'panel.windowInactive': '当前没有活动的 5 小时窗口。',
+      'panel.windowStarted': '窗口开始于 {date}',
       'panel.used': '已用 {pct}',
       'panel.pool': '订阅额度池 {remaining} / {granted}',
       'panel.reset': '{date} 重置',
       'panel.credits': 'AI Gateway 余额',
+      'panel.gatewayUsed': 'AI Gateway 累计使用',
       'panel.updated': '更新于 {time}',
       'panel.refresh': '刷新',
       'panel.refreshing': '刷新中…',
@@ -90,6 +102,9 @@ window.__ModuleLoader__.load({
       'panel.stale': '正在显示上次成功读取的数据。{message}',
       'panel.unknownRemaining': 'AI Gateway 暂时无法读取剩余额度。',
       'panel.unknownError': '未知错误',
+      'panel.display': '显示方式',
+      'panel.modeCompact': '简洁',
+      'panel.modeFull': '完整',
       'error.owner': '需要所有者权限。',
       'error.unauthorized': 'AI Gateway 拒绝了凭据 (401)。请检查凭据值。',
       'error.forbidden': 'AI Gateway 拒绝了请求 (403)。',
@@ -139,13 +154,14 @@ window.__ModuleLoader__.load({
       }
       .vtp-trigger:focus-visible,
       .vtp-action:focus-visible,
-      .vtp-icon-button:focus-visible {
+      .vtp-icon-button:focus-visible,
+      .vtp-mode:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: 1px;
       }
-      .vtp-icon {
+      .vtp-vercel {
         width: 14px;
-        height: 14px;
+        height: 12px;
         flex: none;
       }
       .vtp-name {
@@ -161,11 +177,11 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary);
       }
       .vtp-trigger[data-tone='warn'] .vtp-reading,
-      .vtp-trigger[data-tone='warn'] .vtp-icon {
+      .vtp-trigger[data-tone='warn'] .vtp-vercel {
         color: var(--dsw-alias-state-warn-label);
       }
       .vtp-trigger[data-tone='error'] .vtp-reading,
-      .vtp-trigger[data-tone='error'] .vtp-icon {
+      .vtp-trigger[data-tone='error'] .vtp-vercel {
         color: var(--dsw-alias-state-error-primary);
       }
       .vtp-sep {
@@ -177,21 +193,6 @@ window.__ModuleLoader__.load({
         overflow: hidden;
         text-overflow: ellipsis;
         color: var(--dsw-alias-label-secondary);
-      }
-      .vtp-mini-bar {
-        display: inline-block;
-        width: 34px;
-        height: 5px;
-        flex: none;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--dsw-alias-border-l1);
-      }
-      .vtp-mini-bar > span {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: var(--dsw-alias-brand-primary);
       }
       .vtp-dot {
         width: 6px;
@@ -224,6 +225,42 @@ window.__ModuleLoader__.load({
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+      }
+      .vtp-mode-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .vtp-mode-group {
+        display: inline-flex;
+        flex: none;
+        gap: 2px;
+        padding: 1px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: var(--dsw-radius-sm);
+      }
+      .vtp-mode {
+        appearance: none;
+        border: none;
+        border-radius: calc(var(--dsw-radius-sm) - 2px);
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 11px;
+        line-height: 16px;
+        padding: 2px 8px;
+        cursor: pointer;
+      }
+      .vtp-mode[aria-pressed='true'] {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+        font-weight: 500;
+      }
+      @media (hover: hover) {
+        .vtp-mode:hover:not([aria-pressed='true']) {
+          color: var(--dsw-alias-label-primary);
+        }
       }
       .vtp-title {
         min-width: 0;
@@ -339,9 +376,8 @@ window.__ModuleLoader__.load({
         font-variant-numeric: tabular-nums;
       }
       @media (max-width: 640px) {
-        .vtp-window,
-        .vtp-mini-bar,
-        .vtp-sep {
+        .vtp-root[data-mode='full'] .vtp-window,
+        .vtp-root[data-mode='full'] .vtp-sep {
           display: none;
         }
       }
@@ -384,8 +420,11 @@ window.__ModuleLoader__.load({
 
     /** @param {string | null} value @returns {string | null} */
     function formatReset(value) {
+      const date = typeof value === 'string' && value !== '' ? new Date(value) : null
+      if (date === null || Number.isNaN(date.getTime())) return null
+      const sameYear = date.getFullYear() === new Date().getFullYear()
       return formatTimestamp(value, {
-        year: 'numeric',
+        ...(sameYear ? {} : { year: 'numeric' }),
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -460,28 +499,30 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** @returns {object} the inline gauge used by the dock entry. */
-    function GaugeIcon() {
+    /** @returns {'compact' | 'full'} the persisted dock reading mode. */
+    function readStoredDisplayMode() {
+      try {
+        const stored = typeof window !== 'undefined'
+          ? window.localStorage.getItem(MODE_STORAGE_KEY)
+          : null
+        return stored === 'full' ? 'full' : 'compact'
+      } catch {
+        return 'compact'
+      }
+    }
+
+    /** @returns {object} the small Vercel mark used by the dock entry. */
+    function VercelLogo() {
       return h('svg', {
-        className: 'vtp-icon',
-        viewBox: '0 0 36 36',
+        className: 'vtp-vercel',
+        viewBox: '0 0 76 65',
         fill: 'none',
         'aria-hidden': true,
         focusable: 'false',
-      },
-      h('path', {
-        d: 'M8 25a10 10 0 1 1 20 0',
-        stroke: 'currentColor',
-        strokeWidth: 2.6,
-        strokeLinecap: 'round',
-      }),
-      h('path', {
-        d: 'M18 25l6-9',
-        stroke: 'currentColor',
-        strokeWidth: 2.6,
-        strokeLinecap: 'round',
-      }),
-      h('circle', { cx: 18, cy: 25, r: 2, fill: 'currentColor' }))
+      }, h('path', {
+        d: 'M37.5274 0L75.0548 65H0L37.5274 0Z',
+        fill: 'currentColor',
+      }))
     }
 
     /** @returns {object} a small refresh glyph. */
@@ -528,6 +569,7 @@ window.__ModuleLoader__.load({
       })
       const [open, setOpen] = useState(false)
       const [position, setPosition] = useState(null)
+      const [displayMode, setDisplayMode] = useState(readStoredDisplayMode)
       const triggerRef = useRef(null)
       const panelRef = useRef(null)
       const inflightRef = useRef(null)
@@ -541,6 +583,16 @@ window.__ModuleLoader__.load({
           mountedRef.current = false
         }
       }, [])
+
+      useEffect(() => {
+        try {
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem(MODE_STORAGE_KEY, displayMode)
+          }
+        } catch {
+          // A browser that refuses storage still keeps the in-memory choice.
+        }
+      }, [displayMode])
 
       const load = useCallback(async (force) => {
         if (inflightRef.current !== null) return
@@ -726,9 +778,19 @@ window.__ModuleLoader__.load({
 
       let reading = t('pill.unknown')
       let tone = 'normal'
-      let leftPercent = null
-      let windowText = null
       let busy = state.loading || state.refreshing
+      const monthlySummary = tokenPass !== null && monthly !== null
+        ? t('pill.monthly', { pct: formatPercent(monthly.left) })
+        : null
+      const windowSummary = windowMeter !== null
+        ? t('pill.window', { pct: formatPercent(windowMeter.left) })
+        : null
+      const monthCompact = monthly !== null
+        ? t('pill.monthCompact', { pct: formatPercent(monthly.left) })
+        : null
+      const windowCompact = windowMeter !== null
+        ? t('pill.windowCompact', { pct: formatPercent(windowMeter.left) })
+        : null
 
       if (state.loading && data === null) {
         reading = t('pill.loading')
@@ -740,8 +802,9 @@ window.__ModuleLoader__.load({
         reading = t('pill.noPass')
         tone = 'muted'
       } else if (tokenPass !== null && monthly !== null) {
-        reading = t('pill.monthly', { pct: formatPercent(monthly.left) })
-        leftPercent = monthly.left
+        reading = displayMode === 'full'
+          ? monthlySummary
+          : monthCompact
       } else if (tokenPass !== null && typeof tokenPass.remaining === 'number') {
         reading = formatMoney(tokenPass.remaining)
       } else if (tokenPass !== null) {
@@ -752,14 +815,18 @@ window.__ModuleLoader__.load({
         tone = 'error'
       }
 
-      if (windowMeter !== null) {
-        windowText = t('pill.window', { pct: formatPercent(windowMeter.left) })
+      if (tone === 'normal') {
+        const lowMeters = [monthly, windowMeter].filter((meter) => meter !== null)
+        if (lowMeters.some((meter) => meter.left <= 0)) tone = 'error'
+        else if (lowMeters.some((meter) => meter.left < 10)) tone = 'warn'
       }
 
+      const windowText = displayMode === 'full' ? windowSummary : windowCompact
+      const showName = displayMode === 'full' || monthly === null
       const ariaLabel = joinParts([
         'Token Pass',
-        reading,
-        windowText,
+        monthlySummary ?? reading,
+        windowSummary,
         state.stale ? t('panel.stale', { message: describeError(state.error, t) }) : null,
       ])
 
@@ -838,6 +905,8 @@ window.__ModuleLoader__.load({
           if (tokenWindow !== null) {
             const windowParts = []
             if (windowMeter !== null) windowParts.push(t('panel.used', { pct: formatPercent(windowMeter.used) }))
+            const windowStarted = formatReset(tokenWindow.startedAt)
+            if (windowStarted !== null) windowParts.push(t('panel.windowStarted', { date: windowStarted }))
             const windowReset = formatReset(tokenWindow.resetsAt)
             if (windowReset !== null) windowParts.push(t('panel.reset', { date: windowReset }))
             if (windowMeter === null) windowParts.push(t('panel.windowInactive'))
@@ -871,14 +940,22 @@ window.__ModuleLoader__.load({
               h('div', { className: 'vtp-meta' }, t('panel.windowInactive'))))
           }
         }
-        if (typeof data.balance === 'number') {
+        if (typeof data.balance === 'number' || typeof data.totalUsed === 'number') {
+          const creditRows = []
+          if (typeof data.balance === 'number') {
+            creditRows.push(h('div', { key: 'balance', className: 'vtp-row' },
+              h('span', { className: 'vtp-label' }, t('panel.credits')),
+              h('span', { className: 'vtp-value' }, formatMoney(data.balance))))
+          }
+          if (typeof data.totalUsed === 'number') {
+            creditRows.push(h('div', { key: 'used', className: 'vtp-row' },
+              h('span', { className: 'vtp-label' }, t('panel.gatewayUsed')),
+              h('span', { className: 'vtp-value' }, formatMoney(data.totalUsed))))
+          }
           sections.push(h('section', {
             key: 'credits',
             className: 'vtp-section vtp-section-divided',
-          },
-          h('div', { className: 'vtp-row' },
-            h('span', { className: 'vtp-label' }, t('panel.credits')),
-            h('span', { className: 'vtp-value' }, formatMoney(data.balance)))))
+          }, creditRows))
         }
         const updated = formatUpdated(state.fetchedAt)
         if (updated !== null) {
@@ -887,6 +964,26 @@ window.__ModuleLoader__.load({
         }
         body = sections
       }
+
+      const modeRow = h('div', { className: 'vtp-mode-row' },
+        h('span', { className: 'vtp-label' }, t('panel.display')),
+        h('div', {
+          className: 'vtp-mode-group',
+          role: 'group',
+          'aria-label': t('panel.display'),
+        },
+        h('button', {
+          type: 'button',
+          className: 'vtp-mode',
+          'aria-pressed': displayMode === 'compact',
+          onClick: () => setDisplayMode('compact'),
+        }, t('panel.modeCompact')),
+        h('button', {
+          type: 'button',
+          className: 'vtp-mode',
+          'aria-pressed': displayMode === 'full',
+          onClick: () => setDisplayMode('full'),
+        }, t('panel.modeFull'))))
 
       const panel = open && position !== null && typeof document !== 'undefined'
         ? createPortal(
@@ -924,6 +1021,7 @@ window.__ModuleLoader__.load({
                 onClick: closePanel,
                 'aria-label': t('panel.close'),
               }, h(CloseIcon)))),
+          modeRow,
           body),
           document.body,
         )
@@ -931,7 +1029,7 @@ window.__ModuleLoader__.load({
 
       return h(React.Fragment, null,
         h('style', null, CSS),
-        h('span', { className: 'vtp-root' },
+        h('span', { className: 'vtp-root', 'data-mode': displayMode },
           h('button', {
             ref: triggerRef,
             type: 'button',
@@ -944,13 +1042,11 @@ window.__ModuleLoader__.load({
             'aria-busy': busy,
             onClick: togglePanel,
           },
-          h(GaugeIcon),
-          h('span', { className: 'vtp-name' }, 'Token Pass'),
-          h('span', { className: 'vtp-reading' }, reading),
-          leftPercent !== null
-            ? h('span', { className: 'vtp-mini-bar', 'aria-hidden': true },
-              h('span', { style: { width: `${leftPercent}%` } }))
+          h(VercelLogo),
+          showName
+            ? h('span', { className: 'vtp-name' }, 'Token Pass')
             : null,
+          h('span', { className: 'vtp-reading' }, reading),
           windowText !== null
             ? h(React.Fragment, null,
               h('span', { className: 'vtp-sep', 'aria-hidden': true }, '·'),
