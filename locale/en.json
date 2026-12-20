@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vercel Token Pass meter",
+    "description": "Shows the Vercel AI Gateway Token Pass monthly allowance and 5-hour window under the chat composer, with reset times and the Gateway credit balance. Open the pill for details and a refresh. It reads the team's /v1/credits with VERCEL_AI_GATEWAY_API_KEY; turning the plugin off removes the pill and its status route."
+  }
+}

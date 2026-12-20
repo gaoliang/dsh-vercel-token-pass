@@ -1,0 +1,3 @@
+- insert:
+    - id: vercel-token-pass
+      name: '@local/vercel-token-pass'

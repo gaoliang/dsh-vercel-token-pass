@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vercel Token Pass 额度",
+    "description": "在聊天输入框下方显示 Vercel AI Gateway 的 Token Pass 月度额度、5 小时窗口、重置时间和 AI Gateway 余额。点击额度条可展开详情并刷新。使用 VERCEL_AI_GATEWAY_API_KEY 凭据读取团队的 /v1/credits；关闭插件会移除额度条和状态路由。"
+  }
+}

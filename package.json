@@ -1,0 +1,51 @@
+{
+  "name": "@local/vercel-token-pass",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shows Vercel AI Gateway Token Pass allowance under the chat composer.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gaoliang/dsh-vercel-token-pass.git"
+  },
+  "homepage": "https://github.com/gaoliang/dsh-vercel-token-pass#readme",
+  "bugs": {
+    "url": "https://github.com/gaoliang/dsh-vercel-token-pass/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "vercel",
+    "token-pass",
+    "ai-gateway"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
