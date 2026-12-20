@@ -33,6 +33,7 @@
     "locale/*.json",
     "README.md",
     "docs",
+    "assets",
     "icon.svg",
     "LICENSE"
   ],
